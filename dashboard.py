@@ -383,7 +383,7 @@ with ctrl_col2:
     )
 with ctrl_col3:
     st.write("")
-    if st.button("Refresh", use_container_width=True):
+    if st.button("Refresh", width="stretch"):
         st.rerun()
 
 anomalies = fetch_json("/alerts/anomalies", params={"z": z_threshold})
@@ -414,7 +414,7 @@ with left_col:
     if filtered_traces:
         st.dataframe(
             filtered_traces,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 "id": st.column_config.NumberColumn("ID", width="small"),
