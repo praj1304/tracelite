@@ -1,3 +1,5 @@
+from statistics import mean, pstdev
+
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 from sqlalchemy import func
@@ -80,3 +82,26 @@ def metrics(db: Session = Depends(get_db)):
         "total_cost_usd": round(total_cost, 6),
         "avg_latency_ms": round(avg_latency, 1),
     }
+
+
+@app.get("/alerts/anomalies")
+def anomalies(z: float = 2.0, db: Session = Depends(get_db)):
+    """Flag spans whose latency or cost is far above the recent mean (z-score > z)."""
+    # TODO: z-score uses mean/pstdev, so one massive outlier inflates std and can mask
+    # smaller anomalies. Replace with median + MAD or a rolling baseline window.
+    spans = db.query(Span).order_by(Span.id.desc()).limit(500).all()
+    found = []
+    for field in ["latency_ms", "cost_usd"]:
+        values = [getattr(s, field) for s in spans]
+        if len(values) < 5:
+            continue
+        avg, std = mean(values), pstdev(values)
+        if std == 0:
+            continue
+        for s in spans:
+            score = (getattr(s, field) - avg) / std
+            if score > z:
+                found.append(
+                    {"span_id": s.id, "metric": field, "z": round(score, 2)}
+                )
+    return found
