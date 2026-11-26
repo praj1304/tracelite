@@ -1,6 +1,7 @@
 # TraceLite
 
 A lightweight LLM observability and trace-evaluation tool for tracking LLM calls—what was sent, how long each step took, token counts, and estimated cost—inspired by **Confident AI** (YC W25).
+<img width="1911" height="901" alt="image" src="https://github.com/user-attachments/assets/b53831ff-f60a-453c-858d-a0cb162ed44b" />
 
 I'm building this for the CloudCosmos 'Clone & Elevate' hiring task. I picked LLM observability and evaluation because production AI agents fail silently without per-span latency, cost, and quality visibility.
 
