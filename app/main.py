@@ -1,5 +1,6 @@
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from . import models  # noqa: F401
@@ -58,3 +59,24 @@ def create_trace(data: TraceIn, db: Session = Depends(get_db)):
     db.commit()
 
     return {"id": trace.id}
+
+
+@app.get("/traces")
+def list_traces(db: Session = Depends(get_db)):
+    traces = db.query(Trace).order_by(Trace.id.desc()).limit(50).all()
+    return [
+        {"id": t.id, "name": t.name, "prompt_version": t.prompt_version}
+        for t in traces
+    ]
+
+
+@app.get("/metrics")
+def metrics(db: Session = Depends(get_db)):
+    count = db.query(func.count(Span.id)).scalar()
+    total_cost = db.query(func.sum(Span.cost_usd)).scalar() or 0
+    avg_latency = db.query(func.avg(Span.latency_ms)).scalar() or 0
+    return {
+        "spans": count,
+        "total_cost_usd": round(total_cost, 6),
+        "avg_latency_ms": round(avg_latency, 1),
+    }
