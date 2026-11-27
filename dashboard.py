@@ -1,8 +1,11 @@
 import html
+import os
+
 import httpx
+import pandas as pd
 import streamlit as st
 
-BASE = "http://localhost:8000"
+BASE = os.getenv("TRACELITE_API", "http://localhost:8000")
 
 st.set_page_config(
     page_title="TraceLite — LLM Observability",
@@ -38,19 +41,17 @@ html, body, [class*="css"], .stApp {
     background-image: var(--hero-grad) !important;
 }
 
-/* Hide default Streamlit chrome for a cleaner product surface */
 #MainMenu, footer, header[data-testid="stHeader"] {
     visibility: hidden;
     height: 0;
 }
 
 .block-container {
-    max-width: 1120px !important;
+    max-width: 1160px !important;
     padding-top: 2rem !important;
     padding-bottom: 4rem !important;
 }
 
-/* Top navigation bar */
 .tl-nav {
     display: flex;
     align-items: center;
@@ -102,10 +103,9 @@ html, body, [class*="css"], .stApp {
     background: #34c759;
 }
 
-/* Hero section */
 .tl-hero {
     text-align: center;
-    padding: 1.5rem 1rem 2.25rem 1rem;
+    padding: 1.35rem 1rem 2rem 1rem;
 }
 
 .tl-eyebrow {
@@ -118,7 +118,7 @@ html, body, [class*="css"], .stApp {
 }
 
 .tl-hero h1 {
-    font-size: clamp(2.2rem, 4.2vw, 3.35rem) !important;
+    font-size: clamp(2.15rem, 4.1vw, 3.25rem) !important;
     font-weight: 700 !important;
     letter-spacing: -0.035em !important;
     line-height: 1.08 !important;
@@ -133,21 +133,19 @@ html, body, [class*="css"], .stApp {
 }
 
 .tl-subtitle {
-    max-width: 620px;
+    max-width: 640px;
     margin: 0 auto;
-    font-size: 1.06rem;
+    font-size: 1.04rem;
     line-height: 1.5;
     color: var(--text-secondary);
-    font-weight: 400;
 }
 
-/* Bento KPI cards */
 .tl-kpi-card {
     position: relative;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: 24px;
-    padding: 1.5rem 1.6rem;
+    border-radius: 22px;
+    padding: 1.25rem 1.35rem;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
     overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -170,15 +168,15 @@ html, body, [class*="css"], .stApp {
 }
 
 .tl-kpi-label {
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0.01em;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
 }
 
 .tl-kpi-value {
-    font-size: 2.25rem;
+    font-size: 1.85rem;
     font-weight: 700;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
@@ -187,21 +185,20 @@ html, body, [class*="css"], .stApp {
 }
 
 .tl-kpi-caption {
-    margin-top: 0.45rem;
-    font-size: 0.8rem;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
     color: var(--text-secondary);
 }
 
-/* Section cards */
 .tl-section-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    margin: 2rem 0 0.85rem 0;
+    margin: 1.85rem 0 0.75rem 0;
 }
 
 .tl-section-title {
-    font-size: 1.45rem;
+    font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: -0.025em;
     color: var(--text-primary);
@@ -209,7 +206,7 @@ html, body, [class*="css"], .stApp {
 }
 
 .tl-section-meta {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--text-secondary);
 }
 
@@ -217,16 +214,16 @@ html, body, [class*="css"], .stApp {
     background: linear-gradient(135deg, rgba(52, 199, 89, 0.08), rgba(0, 113, 227, 0.06));
     border: 1px solid rgba(52, 199, 89, 0.22);
     border-radius: 20px;
-    padding: 1.35rem 1.5rem;
+    padding: 1.25rem 1.4rem;
     color: var(--text-primary);
-    font-size: 0.95rem;
+    font-size: 0.94rem;
 }
 
 .tl-anomaly-card {
     background: linear-gradient(135deg, rgba(255, 59, 48, 0.07), rgba(255, 149, 0, 0.06));
     border: 1px solid rgba(255, 59, 48, 0.22);
     border-radius: 18px;
-    padding: 1rem 1.25rem;
+    padding: 0.95rem 1.2rem;
     margin-bottom: 0.65rem;
     display: flex;
     align-items: center;
@@ -243,12 +240,11 @@ html, body, [class*="css"], .stApp {
     font-variant-numeric: tabular-nums;
 }
 
-/* Restyle Streamlit dataframe & controls to match Apple surface */
-div[data-testid="stDataFrame"], div[data-testid="stTable"] {
+div[data-testid="stDataFrame"], div[data-testid="stTable"], div[data-testid="stVegaLiteChart"] {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
-    padding: 0.5rem;
+    padding: 0.6rem;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.035);
 }
 
@@ -257,7 +253,7 @@ div.stButton > button {
     color: #ffffff !important;
     border: none !important;
     border-radius: 999px !important;
-    padding: 0.45rem 1.15rem !important;
+    padding: 0.5rem 1.15rem !important;
     font-weight: 500 !important;
     font-size: 0.88rem !important;
     box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25) !important;
@@ -278,24 +274,33 @@ div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
 st.markdown(APPLE_CSS, unsafe_allow_html=True)
 
 
-def fetch_json(path: str, params: dict | None = None):
+def get(path: str, params: dict | None = None):
     """Fetch JSON from the TraceLite API, showing a friendly UI error if unreachable."""
     try:
         resp = httpx.get(BASE + path, params=params, timeout=5)
         resp.raise_for_status()
         return resp.json()
-    except httpx.HTTPError as exc:
+    except Exception:
         st.error(
-            f"Cannot reach TraceLite API at `{BASE}` ({exc}). "
-            "Start the backend in another terminal with: "
-            "`uvicorn app.main:app --reload`"
+            f"Cannot reach the API at `{BASE}`. "
+            "Start the backend in another terminal with: `uvicorn app.main:app --reload`"
         )
         st.stop()
 
 
-health = fetch_json("/health")
-metrics = fetch_json("/metrics")
-traces = fetch_json("/traces")
+def post(path: str, params: dict | None = None):
+    """Send a POST action to the TraceLite API."""
+    try:
+        resp = httpx.post(BASE + path, params=params, timeout=60)
+        resp.raise_for_status()
+        return resp.json()
+    except Exception as exc:
+        st.error(f"Request failed: {exc}")
+        return None
+
+
+health = get("/health")
+m = get("/metrics")
 
 status_label = "API Online" if health.get("status") == "ok" else "API Degraded"
 st.markdown(
@@ -320,60 +325,98 @@ st.markdown(
         <div class="tl-eyebrow">LLM Observability &amp; Trace Intelligence</div>
         <h1>Every prompt, <span class="tl-gradient-text">crystal clear.</span></h1>
         <p class="tl-subtitle">
-            Monitor span latency, token spend, and real-time cost or latency anomalies
-            across your LLM pipelines in one calm workspace.
+            Monitor nested retrieval and LLM spans, compare prompt versions, score answers
+            with an LLM judge, and catch cost or latency spikes automatically.
         </p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# Top KPI bento row
-c1, c2, c3 = st.columns(3, gap="medium")
-with c1:
-    st.markdown(
-        f"""
-        <div class="tl-kpi-card">
-            <div class="tl-kpi-label">Spans Logged</div>
-            <div class="tl-kpi-value">{metrics["spans"]:,}</div>
-            <div class="tl-kpi-caption">Individual LLM &amp; retrieval steps</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with c2:
-    st.markdown(
-        f"""
-        <div class="tl-kpi-card">
-            <div class="tl-kpi-label">Total Spend (USD)</div>
-            <div class="tl-kpi-value">${metrics["total_cost_usd"]:.6f}</div>
-            <div class="tl-kpi-caption">Estimated from logged token usage</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with c3:
-    st.markdown(
-        f"""
-        <div class="tl-kpi-card">
-            <div class="tl-kpi-label">Avg Latency</div>
-            <div class="tl-kpi-value">{metrics["avg_latency_ms"]:.1f} ms</div>
-            <div class="tl-kpi-caption">Mean execution time per span</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+# 5 KPI bento cards
+quality_display = f"{m['avg_quality']:.2f}" if m.get("avg_quality") is not None else "Not scored"
+k1, k2, k3, k4, k5 = st.columns(5, gap="medium")
+cards = [
+    (k1, "Traces", f"{m['traces']:,}", "End-to-end requests"),
+    (k2, "Spans", f"{m['spans']:,}", "Retrieval & LLM steps"),
+    (k3, "Total Cost", f"${m['total_cost_usd']:.6f}", "Estimated USD spend"),
+    (k4, "Avg Latency", f"{m['avg_latency_ms']:.1f} ms", "Mean span duration"),
+    (k5, "Avg Quality", quality_display, "Judge score (1–5)"),
+]
+for col, label, value, caption in cards:
+    with col:
+        st.markdown(
+            f"""
+            <div class="tl-kpi-card">
+                <div class="tl-kpi-label">{html.escape(label)}</div>
+                <div class="tl-kpi-value">{html.escape(value)}</div>
+                <div class="tl-kpi-caption">{html.escape(caption)}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-# Controls bar
+# Action buttons + controls
 st.write("")
-ctrl_col1, ctrl_col2, ctrl_col3 = st.columns([2.2, 2.0, 0.9], gap="medium")
-with ctrl_col1:
-    search_query = st.text_input(
-        "Filter traces",
-        placeholder="Search by trace name or prompt version...",
-        label_visibility="collapsed",
+b1, b2, b3 = st.columns([1.4, 1.4, 0.8], gap="medium")
+with b1:
+    if st.button("Score unscored answers with the judge", width="stretch"):
+        res = post("/judge/run")
+        if res is not None:
+            st.success(f"Scored {res.get('judged', 0)} span(s).")
+with b2:
+    if st.button("Check alerts now", width="stretch"):
+        res = post("/alerts/check")
+        if res is not None:
+            st.success(
+                f"Anomalies: {res.get('anomalies', 0)} · Webhook sent: {res.get('webhook_sent', False)}"
+            )
+with b3:
+    if st.button("Refresh", width="stretch"):
+        st.rerun()
+
+# Latency & Cost charts per LLM call
+spans_df = pd.DataFrame(get("/spans?limit=300"))
+if spans_df.empty:
+    st.markdown(
+        '<div class="tl-empty-card">No spans logged yet. Run <code>python seed.py</code> or <code>python example_app.py</code> to populate telemetry.</div>',
+        unsafe_allow_html=True,
     )
-with ctrl_col2:
+else:
+    llm_df = spans_df[spans_df["kind"] == "llm"].sort_values("id")
+    if not llm_df.empty:
+        left_chart, right_chart = st.columns(2, gap="large")
+        with left_chart:
+            st.markdown(
+                '<div class="tl-section-head"><h2 class="tl-section-title">Latency per LLM call (ms)</h2></div>',
+                unsafe_allow_html=True,
+            )
+            st.line_chart(llm_df.set_index("id")["latency_ms"])
+        with right_chart:
+            st.markdown(
+                '<div class="tl-section-head"><h2 class="tl-section-title">Cost per LLM call (USD)</h2></div>',
+                unsafe_allow_html=True,
+            )
+            st.line_chart(llm_df.set_index("id")["cost_usd"])
+
+# Prompt Versions + Anomaly Alerts
+col_prompts, col_anomalies = st.columns([1.15, 1.0], gap="large")
+
+with col_prompts:
+    st.markdown(
+        '<div class="tl-section-head"><h2 class="tl-section-title">Prompt Versions</h2><span class="tl-section-meta">LLM spans grouped by version</span></div>',
+        unsafe_allow_html=True,
+    )
+    compare = get("/prompts/compare")
+    if compare:
+        st.dataframe(pd.DataFrame(compare), width="stretch", hide_index=True)
+    else:
+        st.markdown(
+            '<div class="tl-empty-card">No prompt versions in use yet.</div>',
+            unsafe_allow_html=True,
+        )
+
+with col_anomalies:
     z_threshold = st.slider(
         "Anomaly z-score threshold",
         min_value=1.0,
@@ -381,74 +424,29 @@ with ctrl_col2:
         value=2.0,
         step=0.25,
     )
-with ctrl_col3:
-    st.write("")
-    if st.button("Refresh", width="stretch"):
-        st.rerun()
-
-anomalies = fetch_json("/alerts/anomalies", params={"z": z_threshold})
-
-filtered_traces = traces
-if search_query.strip():
-    q = search_query.strip().lower()
-    filtered_traces = [
-        t
-        for t in traces
-        if q in str(t.get("name", "")).lower()
-        or q in str(t.get("prompt_version") or "").lower()
-    ]
-
-# Main bento content: Recent Traces + Anomaly Alerts
-left_col, right_col = st.columns([1.45, 1.0], gap="large")
-
-with left_col:
     st.markdown(
         f"""
-        <div class="tl-section-head">
-            <h2 class="tl-section-title">Recent Traces</h2>
-            <span class="tl-section-meta">{len(filtered_traces)} shown</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    if filtered_traces:
-        st.dataframe(
-            filtered_traces,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                "id": st.column_config.NumberColumn("ID", width="small"),
-                "name": st.column_config.TextColumn("Trace Name"),
-                "prompt_version": st.column_config.TextColumn("Prompt Version"),
-            },
-        )
-    else:
-        st.markdown(
-            '<div class="tl-empty-card">No matching traces yet. Send a request via <code>POST /traces</code> or the Python SDK.</div>',
-            unsafe_allow_html=True,
-        )
-
-with right_col:
-    st.markdown(
-        f"""
-        <div class="tl-section-head">
-            <h2 class="tl-section-title">Anomaly Alerts</h2>
+        <div class="tl-section-head" style="margin-top:0.5rem;">
+            <h2 class="tl-section-title">Anomalies</h2>
             <span class="tl-section-meta">z &gt; {z_threshold:.2f}</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    if anomalies:
-        for item in anomalies:
+    found = get("/alerts/anomalies", params={"z": z_threshold})
+    if found:
+        for item in found:
             span_id = html.escape(str(item["span_id"]))
+            kind = html.escape(str(item.get("kind", "llm")))
             metric = html.escape(str(item["metric"]))
+            value = html.escape(str(item.get("value", "")))
             z_val = html.escape(str(item["z"]))
             st.markdown(
                 f"""
                 <div class="tl-anomaly-card">
                     <div>
-                        <div style="font-weight:600; font-size:0.95rem;">Span #{span_id}</div>
-                        <div style="font-size:0.82rem; color:#6e6e73;">Metric: <code>{metric}</code></div>
+                        <div style="font-weight:600; font-size:0.95rem;">Span #{span_id} · {kind}</div>
+                        <div style="font-size:0.82rem; color:#6e6e73;"><code>{metric}</code> = {value}</div>
                     </div>
                     <span class="tl-badge-warn">z = {z_val}</span>
                 </div>
@@ -457,6 +455,33 @@ with right_col:
             )
     else:
         st.markdown(
-            '<div class="tl-empty-card"><strong>All systems nominal.</strong> No latency or cost spikes detected above the selected threshold.</div>',
+            '<div class="tl-empty-card"><strong>All systems nominal.</strong> No anomalies detected above the selected threshold.</div>',
             unsafe_allow_html=True,
         )
+
+# Recent traces with live filter
+st.markdown(
+    '<div class="tl-section-head"><h2 class="tl-section-title">Recent Traces</h2><span class="tl-section-meta">Latest 20</span></div>',
+    unsafe_allow_html=True,
+)
+search_query = st.text_input(
+    "Filter traces",
+    placeholder="Filter by trace name or prompt version...",
+    label_visibility="collapsed",
+)
+traces = get("/traces?limit=20")
+if search_query.strip():
+    q = search_query.strip().lower()
+    traces = [
+        t
+        for t in traces
+        if q in str(t.get("name", "")).lower()
+        or q in str(t.get("prompt_version") or "").lower()
+    ]
+if traces:
+    st.dataframe(pd.DataFrame(traces), width="stretch", hide_index=True)
+else:
+    st.markdown(
+        '<div class="tl-empty-card">No matching traces found.</div>',
+        unsafe_allow_html=True,
+    )

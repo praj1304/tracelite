@@ -3,4 +3,4 @@ uvicorn
 sqlalchemy
 httpx
 pytest
-streamlit
+psycopg2-binary
