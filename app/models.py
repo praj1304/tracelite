@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text
 
 from .db import Base
@@ -20,7 +21,7 @@ class Trace(Base):
 
 
 class Span(Base):
-    """One individual step inside a trace (an LLM call or retrieval step)."""
+    """One step inside a trace (retrieval or LLM call)."""
 
     __tablename__ = "spans"
 
@@ -34,4 +35,18 @@ class Span(Base):
     prompt_tokens = Column(Integer, default=0)
     completion_tokens = Column(Integer, default=0)
     cost_usd = Column(Float, default=0)
+    quality_score = Column(Float, nullable=True)  # filled in by the judge
+    judge_reason = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=_utc_now)
+
+
+class PromptVersion(Base):
+    """Stored prompt template version for tracking and comparison."""
+
+    __tablename__ = "prompt_versions"
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String)
+    version = Column(String)
+    template = Column(Text)
     created_at = Column(DateTime, default=_utc_now)

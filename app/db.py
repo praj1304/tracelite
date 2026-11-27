@@ -1,11 +1,14 @@
+import os
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# SQLite for local development; can be swapped to Postgres via DATABASE_URL later
-engine = create_engine(
-    "sqlite:///./tracelite.db",
-    connect_args={"check_same_thread": False},
-)
+# SQLite by default; Postgres when DATABASE_URL is set (see docker-compose.yml)
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tracelite.db")
+
+# SQLite needs check_same_thread=False because FastAPI handles requests across threads
+args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, connect_args=args)
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
 
